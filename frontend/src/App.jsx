@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import { api, getToken, setToken } from './api.js';
 import AuthForm from './AuthForm.jsx';
 import Drive from './Drive.jsx';
+import ItemIcon from './componentes/ItemIcon.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
-
-  // Si hay un token guardado, se valida contra la API antes de mostrar la app
   useEffect(() => {
     if (!getToken()) return;
     api
@@ -35,9 +34,13 @@ export default function App() {
   return (
     <div className="layout">
       <header className="topbar">
-        <strong>Clon Drive</strong>
+        <div className="brand">
+          <ItemIcon kind="folder" size="sm" />
+          <span>Clon Drive</span>
+        </div>
         <div className="row">
-          <span>{user.username}</span>
+          <span className="avatar" aria-hidden="true">{user.username[0].toUpperCase()}</span>
+          <span className="username">{user.username}</span>
           <button type="button" onClick={logout}>Cerrar sesión</button>
         </div>
       </header>
