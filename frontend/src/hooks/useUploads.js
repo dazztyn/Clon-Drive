@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { api, errorMessage } from './api.js';
+import { api, errorMessage } from '../api.js';
 
 export const STATUS_LABEL = {
   pending: 'En cola',
