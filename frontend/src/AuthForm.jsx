@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { api, errorMessage } from './api.js';
 
-export default function AuthForm({ onAuth }) {
+// notice: aviso opcional arriba del formulario (por ejemplo, "Tu sesión expiró")
+export default function AuthForm({ onAuth, notice }) {
   const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +34,7 @@ export default function AuthForm({ onAuth }) {
       <form className="card" onSubmit={submit}>
         <h1>Clon Drive</h1>
         <h2>{isLogin ? 'Iniciar sesión' : 'Crear cuenta'}</h2>
+        {notice && !error && <p className="notice" role="status">{notice}</p>}
         <label>
           Usuario
           <input

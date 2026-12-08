@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage, downloadFile } from './api.js';
 import { useUploads, STATUS_LABEL } from './hooks/useUploads.js';
 import { ROLE_LABEL } from './types/roles.js';
-import ItemTile from './componentes/ItemTile.jsx';
-import ItemIcon from './componentes/ItemIcon.jsx';
-import ShareDialog from './componentes/ShareDialog.jsx';
-import NewFolderDialog from './componentes/NewFolderDialog.jsx';
-import PreviewDialog from './componentes/PreviewDialog.jsx';
-import { canPreview, MAX_THUMB_SIZE } from './componentes/preview.js';
+import ItemTile from './components/ItemTile.jsx';
+import ItemIcon from './components/ItemIcon.jsx';
+import ShareDialog from './components/ShareDialog.jsx';
+import NewFolderDialog from './components/NewFolderDialog.jsx';
+import PreviewDialog from './components/PreviewDialog.jsx';
+import { canPreview, MAX_THUMB_SIZE } from './components/preview.js';
 
 const formatSize = (bytes) =>
   bytes == null ? '' : bytes < 1024 ** 2 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;

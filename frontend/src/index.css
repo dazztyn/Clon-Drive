@@ -102,6 +102,14 @@ button.link {
 .card h1 { color: var(--brand); font-size: 1.6rem; }
 .card h2 { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
 .card label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+.notice {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--brand-50);
+  color: var(--brand);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
 
 /* ===== Topbar azul con botones blancos ===== */
 .topbar {
@@ -455,6 +463,46 @@ button.link {
   inset: 30% 0 0;
   background: var(--brand);
   clip-path: polygon(0 100%, 0 88%, 36% 26%, 42% 22%, 48% 28%, 62% 58%, 70% 50%, 76% 52%, 100% 82%, 100% 100%);
+}
+
+/* Audio: marco azul con una onda de sonido (5 barras de distinto alto) */
+.icon-audio {
+  --bar: calc(5px * var(--s));
+  width: calc(60px * var(--s));
+  height: calc(48px * var(--s));
+  border: calc(4px * var(--s)) solid var(--brand);
+  border-radius: calc(8px * var(--s));
+  background: #fff;
+}
+.icon-audio::before {
+  content: '';
+  position: absolute;
+  inset: 16% 18%;
+  background:
+    linear-gradient(var(--brand), var(--brand)) 0 50% / var(--bar) 40% no-repeat,
+    linear-gradient(var(--brand), var(--brand)) 25% 50% / var(--bar) 80% no-repeat,
+    linear-gradient(var(--brand), var(--brand)) 50% 50% / var(--bar) 100% no-repeat,
+    linear-gradient(var(--brand), var(--brand)) 75% 50% / var(--bar) 60% no-repeat,
+    linear-gradient(var(--brand), var(--brand)) 100% 50% / var(--bar) 30% no-repeat;
+}
+
+/* Video: marco azul con un botón de play */
+.icon-video {
+  width: calc(60px * var(--s));
+  height: calc(48px * var(--s));
+  border: calc(4px * var(--s)) solid var(--brand);
+  border-radius: calc(8px * var(--s));
+  background: #fff;
+}
+.icon-video::before {
+  content: '';
+  position: absolute;
+  top: 24%;
+  left: 38%;
+  width: 30%;
+  height: 52%;
+  background: var(--brand);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 /* ===== Panel de subidas (flotante, abajo a la derecha) ===== */
