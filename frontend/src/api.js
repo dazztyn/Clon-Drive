@@ -16,7 +16,6 @@ api.interceptors.request.use((config) => {
 
 export const errorMessage = (err) => err.response?.data?.error ?? 'No se pudo conectar con el servidor';
 
-
 function filenameFrom(header) {
   if (!header) return null;
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header);
@@ -30,10 +29,9 @@ function filenameFrom(header) {
   return plain ? plain[1] : null;
 }
 
-export async function downloadFile(id, fallbackName) {
-  let res;
+async function requestFile(id) {
   try {
-    res = await api.get(`/files/${id}/download`, { responseType: 'blob' });
+    return await api.get(`/files/${id}/download`, { responseType: 'blob' });
   } catch (err) {
     const body = err.response?.data;
     if (body instanceof Blob) {
@@ -44,6 +42,14 @@ export async function downloadFile(id, fallbackName) {
     }
     throw err;
   }
+}
+
+export async function fetchFileBlob(id) {
+  return (await requestFile(id)).data;
+}
+
+export async function downloadFile(id, fallbackName) {
+  const res = await requestFile(id);
   const name = filenameFrom(res.headers['content-disposition']) ?? fallbackName;
   const url = URL.createObjectURL(res.data);
   const link = document.createElement('a');

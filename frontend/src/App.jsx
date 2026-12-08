@@ -3,10 +3,12 @@ import { api, getToken, setToken } from './api.js';
 import AuthForm from './AuthForm.jsx';
 import Drive from './Drive.jsx';
 import ItemIcon from './componentes/ItemIcon.jsx';
+import { clearPreviewCache } from './componentes/preview.js';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
+
   useEffect(() => {
     if (!getToken()) return;
     api
@@ -25,6 +27,7 @@ export default function App() {
 
   function logout() {
     setToken(null);
+    clearPreviewCache(); 
     setUser(null);
   }
 
