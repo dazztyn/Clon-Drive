@@ -8,9 +8,10 @@ import { s3, sqs, BUCKET, QUEUE_URL } from './aws.js';
 import { authRouter } from './auth.js';
 import { foldersRouter } from './folders.js';
 import { filesRouter } from './files.js';
+import { sharesRouter } from './shares.js';
 
 const app = express();
-app.use(cors());
+app.use(cors({ exposedHeaders: ['Content-Disposition'] }));
 app.use(express.json());
 
 app.get('/health', async (req, res) => {
@@ -27,6 +28,7 @@ app.get('/health', async (req, res) => {
 app.use('/auth', authRouter);
 app.use('/folders', foldersRouter);
 app.use('/files', filesRouter);
+app.use('/shares', sharesRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
@@ -34,6 +36,7 @@ app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 app.use((err, req, res, next) => {
   // El cliente canceló la subida a mitad: multer ya borró el parcial y no hay a quién responder
   if (req.readableAborted) return;
+  if (res.headersSent) return next(err);
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'El archivo supera el tamaño máximo permitido' });
   const status = err.name === 'MulterError' ? 400 : err.status || 500;
   if (status >= 500) console.error(err);
