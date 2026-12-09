@@ -23,13 +23,13 @@ export const setUnauthorizedHandler = (handler) => {
 
 // En login y registro un 401 significa "usuario o contraseña incorrectos", no sesión vencida
 const AUTH_FORMS = ['/auth/login', '/auth/register'];
+const isAuthFormUrl = (url = '') => AUTH_FORMS.some((path) => url === path || url.startsWith(`${path}?`));
 
 // Cualquier respuesta 401 con un token guardado = el token venció o el usuario ya no existe
 api.interceptors.response.use(
   (response) => response,
   (err) => {
-    const isAuthForm = AUTH_FORMS.some((path) => err.config?.url?.startsWith(path));
-    if (err.response?.status === 401 && getToken() && !isAuthForm) {
+    if (err.response?.status === 401 && getToken() && !isAuthFormUrl(err.config?.url)) {
       setToken(null);
       onUnauthorized?.();
     }
