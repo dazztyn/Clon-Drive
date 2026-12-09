@@ -20,7 +20,7 @@ Técnicos:
 - Proyecto contenerizado (Docker).
 - **Colas** para la carga de archivos.
 
-Presentación (Canva/PPT): arquitectura de software, arquitectura de sistema (uso de cada servicio), visuales, alcance (qué hace y qué no), división de tareas, metodología. **No se permite Scrum**: usamos Kanban.
+Presentación (Canva/PPT): arquitectura de software, arquitectura de sistema (uso de cada servicio), visuales, alcance (qué hace y qué no), división de tareas, metodología. **No se permite Scrum**: usamos cascada.
 
 ## Rúbrica (39 pts: 13 criterios de 0 a 3)
 
@@ -132,7 +132,7 @@ shares  (id, resource_type: file|folder, resource_id, user_id -> users,
 
 Todas las rutas salvo `/health` y `/auth/*` requieren `Authorization: Bearer <token>`.
 
-## Plan por fases (Kanban)
+## Plan por fases (cascada)
 
 - [x] **0. Base**: Express con `/health`, React + Vite, Docker Compose (backend y frontend).
 - [x] **1. Infra**: LocalStack 4.12 (S3 + SQS) y Postgres 17 en compose, con `healthcheck`. [infra/localstack/init.sh](infra/localstack/init.sh) crea el bucket `clon-drive` y la cola `uploads`. [db/init.sql](db/init.sql) tiene el esquema completo. El servicio `worker` ([backend/src/worker.js](backend/src/worker.js)) ya lee la cola, pero por ahora solo registra los mensajes y los borra. Los clientes están en [backend/src/db.js](backend/src/db.js) y [backend/src/aws.js](backend/src/aws.js). `GET /health` revisa la BD, el bucket y la cola, y responde 503 si alguno falla. Backend y worker esperan a que Postgres y LocalStack estén `healthy`.
