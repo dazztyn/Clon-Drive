@@ -1,8 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { ROLE_LABEL, canEdit as roleCanEdit } from '../types/roles.js';
 import ItemIcon from './ItemIcon.jsx';
+import { useImageUrl } from './preview.js';
 
-export default function ItemTile({ kind, item, role, details, onOpen, onDownload, onRename, onDelete, onShare }) {
+function ImageThumb({ file }) {
+  const { url, failed, markFailed } = useImageUrl(file);
+  if (!url || failed) return <ItemIcon kind="file" item={file} />;
+  return <img className="thumb" src={url} alt="" onError={markFailed} />;
+}
+
+export default function ItemTile({
+  kind,
+  item,
+  role,
+  details,
+  thumb,
+  onOpen,
+  onPreview,
+  onDownload,
+  onRename,
+  onDelete,
+  onShare,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(item.name);
@@ -49,6 +68,7 @@ export default function ItemTile({ kind, item, role, details, onOpen, onDownload
 
   const options = [
     kind === 'folder' && { label: 'Abrir', action: onOpen },
+    onPreview && { label: 'Vista previa', action: onPreview },
     kind === 'file' && { label: 'Descargar', action: onDownload, disabled: !ready },
     canEdit && { label: 'Renombrar', action: startEditing },
     isOwner && { label: 'Compartir', action: onShare },
@@ -60,13 +80,22 @@ export default function ItemTile({ kind, item, role, details, onOpen, onDownload
     option.action();
   }
 
+  const visual = (
+    <span className="tile-visual">
+      {thumb ? <ImageThumb key={item.id} file={item} /> : <ItemIcon kind={kind} item={item} />}
+    </span>
+  );
+
+
+  const mainAction = kind === 'folder' ? onOpen : onPreview ?? (() => setMenuOpen((open) => !open));
+
   const className = ['tile', menuOpen && 'menu-open', !ready && 'not-ready'].filter(Boolean).join(' ');
 
   return (
     <li ref={tileRef} className={className}>
       {editing ? (
         <div className="tile-main">
-          <ItemIcon kind={kind} item={item} />
+          {visual}
           <form className="tile-rename" onSubmit={submitRename}>
             <input
               aria-label={`Nuevo nombre para ${item.name}`}
@@ -83,13 +112,8 @@ export default function ItemTile({ kind, item, role, details, onOpen, onDownload
           </form>
         </div>
       ) : (
-        <button
-          type="button"
-          className="tile-main"
-          onClick={kind === 'folder' ? onOpen : () => setMenuOpen((open) => !open)}
-          title={item.name}
-        >
-          <ItemIcon kind={kind} item={item} />
+        <button type="button" className="tile-main" onClick={mainAction} title={item.name}>
+          {visual}
           <span className="tile-name">{item.name}</span>
           {details && <span className="tile-details">{details}</span>}
         </button>
