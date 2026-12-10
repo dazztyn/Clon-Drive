@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from './auth.js';
 import { requireFolderAccess } from './services/permission.service.js';
-import { deleteObjects } from './services/storage.service.js';
+import { deleteObjectsWithRetry } from './services/storage.service.js';
 import {
   findRootContents,
   findFolderContents,
@@ -61,12 +61,7 @@ foldersRouter.patch('/:id', async (req, res) => {
 
 foldersRouter.delete('/:id', async (req, res) => {
   const { folder } = await requireFolderAccess(req.params.id, req.user.id, 'edit');
-  const s3Keys = await deleteFolderSubtree(folder.id);
-  try {
-    await deleteObjects(s3Keys);
-  } catch (err) {
-    // La BD ya hizo COMMIT; registramos el fallo de limpieza en S3 sin devolver 500 engañoso
-    console.error(`Error limpiando objetos S3 de la carpeta ${folder.id}:`, err.message);
-  }
+  const s3keys = await deleteFolderSubtree(folder.id);
+  await deleteObjectsWithRetry(s3keys);
   res.status(204).end();
 });

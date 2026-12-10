@@ -7,7 +7,10 @@ import { sqs, QUEUE_URL } from './aws.js';
 import { requireAuth } from './auth.js';
 import { badRequest, conflict } from './errors.js';
 import { requireFolderAccess, requireFileAccess } from './services/permission.service.js';
-import { getObjectStream, deleteObject } from './services/storage.service.js';
+import {
+  getObjectStream,
+  deleteObjectWithRetry,
+} from './services/storage.service.js';
 import {
   createFile,
   markFileFailed,
@@ -124,11 +127,7 @@ filesRouter.patch('/:id', async (req, res) => {
 
 filesRouter.delete('/:id', async (req, res) => {
   const { file } = await requireFileAccess(req.params.id, req.user.id, 'edit');
-  const s3Key = await deleteFileRecord(file.id);
-  try {
-    await deleteObject(s3Key);
-  } catch (err) {
-    console.error(`Error limpiando objeto S3 (${s3Key}):`, err.message);
-  }
+  const s3key = await deleteFileRecord(file.id);
+  await deleteObjectWithRetry(s3key);
   res.status(204).end();
 });
